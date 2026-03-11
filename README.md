@@ -1,145 +1,276 @@
-# Inventory System API
+# Surveys System
 
-The Inventory System API is a robust backend service designed for managing products in an inventory. It provides endpoints to perform CRUD operations and integrates Google OAuth for authentication. The API documentation is available via Swagger.
+Un sistema de gestión de encuestas robusto construido con TypeScript, Express y PostgreSQL. Permite crear, administrar y responder encuestas con diferentes tipos de preguntas.
 
-## Features
+## 🎯 Características
 
-- **Authentication:** Secure authentication using Google OAuth 2.0.
-- **Product Management:** Create, read, update, and delete products.
-- **Validation:** Input validation for request data.
-- **Error Handling:** Detailed error responses for all endpoints.
-- **CORS:** Configured for cross-origin requests.
-- **Swagger Documentation:** Comprehensive API documentation.
+- ✅ Crear encuestas con preguntas dinámicas
+- ✅ Soporte para múltiples tipos de preguntas (TEXT, MULTIPLE, RATING)
+- ✅ Opciones personalizables para preguntas de opción múltiple
+- ✅ Recopilación de respuestas con validación
+- ✅ Visualización de resultados por pregunta
+- ✅ Suite completa de tests unitarios
+- ✅ API RESTful documentada
+- ✅ UUIDs para todos los IDs (seguridad y escalabilidad)
 
-## Getting Started
+## 🏗️ Stack Tecnológico
 
-### Prerequisites
+### Backend
+- **TypeScript** - Tipado estático
+- **Express.js** - Framework web
+- **PostgreSQL** - Base de datos relacional
+- **Jest** - Testing framework
+- **Node.js** - Runtime
 
-- Node.js >= 14.x
-- PostgreSQL database
+### Frontend
+- **React** - UI library
+- **React Router** - Routing
+- **Bootstrap** - Estilos
 
-### Installation
+## 📦 Estructura de la Base de Datos
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/androdox/inventory-system.git
-   cd inventory-system
-   ```
+```
+surveys (id UUID, title, description, active, created_at)
+├── questions (id UUID, survey_id, text, type, position)
+│   └── question_options (id UUID, question_id, value, position)
+└── responses (id UUID, survey_id, submitted_at)
+    └── answers (id UUID, response_id, question_id, value_text, value_number)
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## 🚀 Instalación
 
-3. Create a `.env` file in the root directory with the following variables:
-   ```env
-   PORT=3000 
-   DB_HOST=your-host-database 
-   DB_USER=your-user-database 
-   DB_PASSWORD=your-password-database 
-   DB_DATABASE=your-name-database 
-   DB_PORT=your-port-database
-   GOOGLE_CLIENT_ID=your-google-client-id
-   GOOGLE_CLIENT_SECRET=your-google-client-secret
-   GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
-   JWT_SECRET=your-jwt-secret
-   DATABASE_URL=your-database-url
-   ```
+### Requisitos
+- Node.js 16+
+- PostgreSQL 12+
+- npm o yarn
 
-4. Set up the PostgreSQL database:
-   ```sql
-   CREATE TABLE products (
-     id SERIAL PRIMARY KEY,
-     name VARCHAR(255) NOT NULL,
-     description TEXT,
-     price DECIMAL(10, 2) NOT NULL,
-     quantity INT NOT NULL
-   );
-   
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (2, 'Smartphone', 'Samsung Galaxy S23', 799.98, 19);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (1, 'Laptop', 'Laptop Dell con 16GB de RAM', 1200.98, 10);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (3, 'Smartwatch', 'Apple Watch Series 8', 399.99, 25);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (4, 'Headphones', 'Sony WH-1000XM5', 349.99, 30);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (5, 'Tablet', 'iPad Air 2023', 599.99, 15);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (6, 'Wireless Earbuds', 'Samsung Galaxy Buds Pro', 199.99, 50);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (7, 'Monitor', 'LG UltraWide 34"', 499.99, 12);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (8, 'Keyboard', 'Logitech G915 TKL', 179.99, 40);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (9, 'Mouse', 'Razer DeathAdder V2', 69.99, 60);
-    INSERT INTO public.products (id, name, description, price, quantity) VALUES (10, 'External Hard Drive', 'Seagate 2TB', 89.99, 22);
-   ```
+### Pasos
 
-### Running the Application
+1. **Clonar el repositorio**
+```bash
+git clone <url-repo>
+cd surveys-system
+```
 
-- Start the server:
-  ```bash
-  npm start
-  ```
-- Access the API documentation at [http://localhost:3000/documentation](http://localhost:3000/documentation).
+2. **Instalar dependencias**
+```bash
+npm install
+```
 
-### Testing
+3. **Configurar variables de entorno**
+```bash
+cp .envExample .env
+```
 
-- Run tests:
-  ```bash
-  npm test
-  ```
+Edita `.env` con tus credenciales de PostgreSQL:
+```env
+DB_USER=postgres
+DB_HOST=localhost
+DB_DATABASE=surveys_db
+DB_PASSWORD=tu_contraseña
+DB_PORT=5432
+```
 
-- Run tests in watch mode:
-  ```bash
-  npm run test:watch
-  ```
+4. **Crear la base de datos**
+```sql
+CREATE DATABASE surveys_db;
+```
 
-- Generate test coverage:
-  ```bash
-  npm run test:coverage
-  ```
+5. **Ejecutar migraciones SQL**
+```sql
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
-## Dependencies
+CREATE TABLE surveys (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-### Runtime
+CREATE TABLE questions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  survey_id UUID NOT NULL,
+  text TEXT NOT NULL,
+  type VARCHAR(20) NOT NULL,
+  position INTEGER NOT NULL,
+  CONSTRAINT fk_survey FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE
+);
 
-- **cors:** ^2.8.5
-- **dotenv:** ^16.4.7
-- **express:** ^4.21.2
-- **passport:** ^0.7.0
-- **passport-google-oauth20:** ^2.0.0
-- **pg:** ^8.13.1
-- **swagger-jsdoc:** ^6.2.8
-- **swagger-ui-express:** ^5.0.1
-- **axios:** "^1.7.9"
+CREATE TABLE question_options (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  question_id UUID NOT NULL,
+  value TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  CONSTRAINT fk_question_option FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
 
-### Development
+CREATE TABLE responses (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  survey_id UUID NOT NULL,
+  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_response_survey FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE
+);
 
-- **jest:** ^29.7.0
+CREATE TABLE answers (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  response_id UUID NOT NULL,
+  question_id UUID NOT NULL,
+  value_text TEXT,
+  value_number INTEGER,
+  CONSTRAINT fk_answer_response FOREIGN KEY (response_id) REFERENCES responses(id) ON DELETE CASCADE,
+  CONSTRAINT fk_answer_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
+```
 
-## API Endpoints
+## 💻 Uso
 
-### Authentication
+### Iniciar servidor de desarrollo
+```bash
+npm start
+```
 
-- **GET /auth/google**
-  Initiates Google OAuth login.
+El servidor estará disponible en `http://localhost:3000`
 
-- **GET /auth/google/callback**
-  Callback URL for Google OAuth. Returns a token on successful authentication.
+### Correr tests
+```bash
+# Ejecutar tests una sola vez
+npm test
 
-### Products
+# Modo watch (re-ejecutar al cambiar archivos)
+npm run test:watch
 
-- **GET /products**
-  Retrieves a list of all products.
+# Con reporte de cobertura
+npm run test:coverage
+```
 
-- **POST /products**
-  Creates a new product.
+## 📡 API REST
 
-- **PUT /products/:id**
-  Updates a product by ID.
+### Encuestas
 
-- **DELETE /products/:id**
-  Deletes a product by ID.
+#### Crear una encuesta
+```bash
+POST /api/surveys
+Content-Type: application/json
 
-## Contributing
+{
+  "title": "Customer Satisfaction Survey",
+  "description": "Please rate our service",
+  "questions": [
+    {
+      "text": "How was your experience?",
+      "type": "TEXT"
+    },
+    {
+      "text": "Which product did you buy?",
+      "type": "MULTIPLE",
+      "options": ["Product A", "Product B", "Product C"]
+    },
+    {
+      "text": "Rate us (1-5)",
+      "type": "RATING"
+    }
+  ]
+}
+```
 
-Contributions are welcome! Please open an issue or submit a pull request for any changes or suggestions.
+#### Obtener todas las encuestas
+```bash
+GET /api/surveys
+```
 
-## License
+#### Obtener una encuesta por ID
+```bash
+GET /api/surveys/:id
+```
 
-This project is licensed under the ISC License.
+#### Actualizar una encuesta
+```bash
+PUT /api/surveys/:id
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "description": "Updated Description",
+  "questions": [...]
+}
+```
+
+#### Eliminar una encuesta
+```bash
+DELETE /api/surveys/:id
+```
+
+### Respuestas
+
+#### Enviar una respuesta a una encuesta
+```bash
+POST /api/responses/submit
+Content-Type: application/json
+
+{
+  "surveyId": "uuid-123",
+  "answers": [
+    {
+      "questionId": "uuid-q1",
+      "value": "Excellent service"
+    },
+    {
+      "questionId": "uuid-q2",
+      "value": "Product A"
+    },
+    {
+      "questionId": "uuid-q3",
+      "value": 5
+    }
+  ]
+}
+```
+
+#### Obtener respuestas de una encuesta
+```bash
+GET /api/responses/:surveyId
+```
+
+Devuelve respuestas con sus respuestas individuales agrupadas.
+
+## 📂 Estructura del Proyecto
+
+```
+src/
+├── db.ts                          # Conexión a PostgreSQL
+├── index.ts                       # Punto de entrada
+├── types/
+│   └── survey.ts                  # Tipos TypeScript
+└── modules/
+    ├── survey/
+    │   ├── survey.model.ts
+    │   ├── survey.service.ts
+    │   ├── survey.controller.ts
+    │   ├── *.test.ts
+    │   └── index.ts
+    ├── question/
+    │   ├── question.model.ts
+    │   └── *.test.ts
+    ├── response/
+    │   ├── response.model.ts
+    │   ├── response.service.ts
+    │   ├── response.controller.ts
+    │   └── *.test.ts
+    └── answer/
+        ├── answer.model.ts
+        └── *.test.ts
+```
+
+## 🧪 Testing
+
+Suite completa con 40+ tests:
+- ✅ **Models**: Testing de queries SQL
+- ✅ **Services**: Testing de lógica de negocio  
+- ✅ **Controllers**: Testing de endpoints HTTP
+
+## 📝 Licencia
+
+MIT - Libre para usar en proyectos personales y comerciales
+
 
