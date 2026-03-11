@@ -1,17 +1,18 @@
 import * as surveyModel from "./survey.model";
 import * as questionModel from "../question/question.model";
+import * as responseModel from "../response/response.model";
 import type { Survey, Question, QuestionType } from "../../types/survey";
 
 interface CreateSurveyInput {
   title: string;
   description: string;
-  questions: { text: string; type: QuestionType }[];
+  questions: { text: string; type: QuestionType; options?: string[] }[];
 }
 
 interface UpdateSurveyInput {
   title: string;
   description: string;
-  questions: { text: string; type: QuestionType }[];
+  questions: { text: string; type: QuestionType; options?: string[] }[];
 }
 
 // Obtener todas las encuestas con sus preguntas
@@ -45,6 +46,7 @@ export async function createSurvey(data: CreateSurveyInput): Promise<Survey> {
         text: q.text,
         type: q.type,
         position,
+        options: q.options,
       });
       position++;
     }
@@ -57,7 +59,7 @@ export async function createSurvey(data: CreateSurveyInput): Promise<Survey> {
 }
 
 // Actualizar encuesta y preguntas
-export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise<Survey | null> {
+export async function updateSurvey(id: string, data: UpdateSurveyInput): Promise<Survey | null> {
   try {
     const { title, description, questions } = data;
 
@@ -67,6 +69,9 @@ export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise
     // Eliminar preguntas anteriores
     await questionModel.deleteQuestionsBySurvey(id);
 
+    // Eliminar respuestas asociadas a la encuesta
+    await responseModel.deleteResponsesBySurvey(id);
+
     let position = 1;
     for (const q of questions) {
       await questionModel.createQuestion({
@@ -74,6 +79,7 @@ export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise
         text: q.text,
         type: q.type,
         position,
+        options: q.options,
       });
       position++;
     }
@@ -86,7 +92,7 @@ export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise
 }
 
 // Eliminar encuesta
-export async function deleteSurvey(id: number): Promise<Survey> {
+export async function deleteSurvey(id: string): Promise<Survey> {
   try {
     const survey = await surveyModel.deleteSurvey(id);
     return survey;
@@ -97,7 +103,7 @@ export async function deleteSurvey(id: number): Promise<Survey> {
 }
 
 // Activar/Desactivar encuesta
-export async function toggleSurvey(id: number): Promise<Survey | null> {
+export async function toggleSurvey(id: string): Promise<Survey | null> {
   try {
     const survey = await surveyModel.getSurveyById(id);
     if (!survey) return null;

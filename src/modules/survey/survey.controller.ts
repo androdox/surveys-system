@@ -49,8 +49,8 @@ export async function createSurvey(req: Request, res: Response) {
 // Actualizar encuesta
 export async function updateSurvey(req: Request, res: Response) {
   try {
-    const id = Number(req.params.id);
-    if (!id) {
+    const id = req.params.id;
+    if (!id || Array.isArray(id)) {
       return res.status(400).json({
         error: { code: 400, message: "Survey ID is required" },
       });
@@ -75,8 +75,8 @@ export async function updateSurvey(req: Request, res: Response) {
 // Eliminar encuesta
 export async function deleteSurvey(req: Request, res: Response) {
   try {
-    const id = Number(req.params.id);
-    if (!id) {
+    const id = req.params.id;
+    if (!id || Array.isArray(id)) {
       return res.status(400).json({
         error: { code: 400, message: "Survey ID is required" },
       });
@@ -101,7 +101,7 @@ export async function deleteSurvey(req: Request, res: Response) {
 // Activar/Desactivar encuesta
 export async function toggleSurvey(req: Request, res: Response) {
   try {
-    const id = Number(req.params.id);
+    const id = String(req.params.id);
     const survey = await surveyService.toggleSurvey(id);
 
     if (!survey) {

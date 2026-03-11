@@ -2,8 +2,8 @@ import { Request, Response } from "express";
 import * as responseService from "./response.service";
 
 interface SubmitResponseBody {
-  surveyId: number;
-  answers: { questionId: number; value: string | number }[];
+  surveyId: string;
+  answers: { questionId: string; value: string | number }[];
 }
 
 // Endpoint para enviar una respuesta
@@ -49,7 +49,7 @@ export async function getResponsesBySurvey(req: Request<{ surveyId: string }>, r
       });
     }
 
-    const responses = await responseService.getResponsesBySurvey(Number(surveyId));
+    const responses = await responseService.getResponsesBySurvey(surveyId);
 
     res.status(200).json(responses);
   } catch (error: any) {

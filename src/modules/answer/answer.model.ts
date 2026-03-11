@@ -1,8 +1,8 @@
 import { db } from "../../db";
 
 export interface CreateAnswerInput {
-  response_id: number;
-  question_id: number;
+  response_id: string;
+  question_id: string;
   value_text?: string;
   value_number?: number;
 }
@@ -18,7 +18,7 @@ export async function createAnswer(data: CreateAnswerInput) {
   return result[0];
 }
 
-export async function getAnswersByResponse(responseId: number) {
+export async function getAnswersByResponse(responseId: string) {
   const result = await db.query(
     `SELECT id, response_id, question_id, value_text, value_number
      FROM answers

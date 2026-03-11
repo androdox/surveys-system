@@ -35,7 +35,7 @@ export async function getAllSurveys(): Promise<Survey[]> {
 }
 
 // Obtener encuesta por id
-export async function getSurveyById(id: number): Promise<Survey | null> {
+export async function getSurveyById(id: string): Promise<Survey | null> {
   const result = await db.query<Survey>(
     `SELECT id, title, description, active
      FROM surveys
@@ -47,7 +47,7 @@ export async function getSurveyById(id: number): Promise<Survey | null> {
 }
 
 // Actualizar encuesta
-export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise<Survey> {
+export async function updateSurvey(id: string, data: UpdateSurveyInput): Promise<Survey> {
   const result = await db.query<Survey>(
     `UPDATE surveys
      SET title = $1,
@@ -62,7 +62,7 @@ export async function updateSurvey(id: number, data: UpdateSurveyInput): Promise
 }
 
 // Eliminar encuesta
-export async function deleteSurvey(id: number): Promise<Survey> {
+export async function deleteSurvey(id: string): Promise<Survey> {
   const result = await db.query<Survey>(
     `DELETE FROM surveys
      WHERE id = $1

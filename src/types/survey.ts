@@ -1,15 +1,16 @@
 export type QuestionType = "TEXT" | "MULTIPLE" | "RATING";
 
 export interface Question {
-  id: number;
-  surveyId: number;
+  id: string;
+  surveyId: string;
   text: string;
   type: QuestionType;
   position: number;
+  options?: string[];
 }
 
 export interface Survey {
-  id: number;
+  id: string;
   title: string;
   description: string;
   active: boolean;
@@ -17,12 +18,12 @@ export interface Survey {
 }
 
 export interface Answer {
-  questionId: number;
+  questionId: string;
   value: string | number;
 }
 
 export interface Response {
-  id: number;
-  surveyId: number;
+  id: string;
+  surveyId: string;
   answers?: Answer[];
 }

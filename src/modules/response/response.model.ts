@@ -1,13 +1,13 @@
 import { db } from "../../db";
 
 export interface ResponseRow {
-  id: number;
-  survey_id: number;
+  id: string;
+  survey_id: string;
   submitted_at: Date;
 }
 
 interface CreateResponseInput {
-  survey_id: number;
+  survey_id: string;
 }
 
 export async function createResponse(data: CreateResponseInput): Promise<ResponseRow> {
@@ -21,7 +21,7 @@ export async function createResponse(data: CreateResponseInput): Promise<Respons
   return result[0];
 }
 
-export async function getResponsesBySurvey(surveyId: number): Promise<ResponseRow[]> {
+export async function getResponsesBySurvey(surveyId: string): Promise<ResponseRow[]> {
   const result = await db.query<ResponseRow>(
     `SELECT id, survey_id, submitted_at
      FROM responses
@@ -30,4 +30,12 @@ export async function getResponsesBySurvey(surveyId: number): Promise<ResponseRo
   );
 
   return result;
+
+}
+export async function deleteResponsesBySurvey(surveyId: string): Promise<void> {
+  const result = await db.query(
+    `DELETE FROM responses
+     WHERE survey_id = $1`,   
+    [surveyId]
+  );      
 }
